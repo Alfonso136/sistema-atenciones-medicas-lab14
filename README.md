@@ -1,48 +1,36 @@
-# Sistema de Gestión de Atenciones Médicas (Backend)
+# Sistema de gestión de atenciones médicas
 
-API REST desarrollada con **Java 25** y **Spring Boot 4.0.10** para el Laboratorio N° 14 del curso *Construcción y Evolución de Software (IS-388)* de la Universidad Nacional San Cristóbal de Huamanga (UNSCH).
+Backend desarrollado con Java 25 y Spring Boot 4.0.10 para el Laboratorio N° 14 de Construcción y Evolución de Software (IS-388) en la UNSCH.
 
-## Arquitectura
+La API administra atenciones médicas, personas, pacientes, médicos y especialidades sobre una base de datos H2 en memoria (con script SQL de referencia en `database/init.sql`). El acceso está protegido con Spring Security y tokens JWT para los roles `ADMIN`, `MEDICO` y `PACIENTE`.
 
-El proyecto sigue una separación por capas bajo el patrón MVC para servicios REST:
+## Requisitos
 
-- `model`: entidades JPA (`Persona`, `Usuario`, `Paciente`, `Empleado`, `Especialidad`, `Atencion`) y enumeraciones (`Rol`, `EstadoAtencion`), incluyendo la relación N:M `medico_especialidad`.
-- `repository`: repositorios de Spring Data JPA, paginación y consulta JPQL personalizada con `@Query` (`buscarPorFiltros`).
-- `dto`: registros inmutables (`record`) con anotaciones de Bean Validation (`@NotNull`, `@NotBlank`, `@Size`, `@Positive`).
-- `service`: lógica de negocio desacoplada y validaciones de reglas de dominio.
-- `controller`: exposición de endpoints REST y respuestas HTTP estandarizadas.
-- `security`: autenticación *stateless* con Spring Security y tokens JWT firmados con HMAC-SHA256 (`jjwt 0.12.6`).
-- `exception`: manejo centralizado de errores con `@RestControllerAdvice`.
+- JDK 25 instalado (el proyecto incluye Maven Wrapper, así que no hace falta instalar Maven).
 
-## Requisitos previos
-
-- **JDK 25** (OpenJDK 25 o superior).
-- No requiere instalación global de Maven; el repositorio incluye Maven Wrapper (`mvnw` / `mvnw.cmd`).
-
-## Ejecución local
+## Cómo ejecutarlo
 
 En Windows (PowerShell):
 
 ```powershell
-$env:JAVA_HOME = "C:\Users\Lenovo\.jdks\openjdk-25"
 .\mvnw.cmd spring-boot:run
 ```
 
-En Linux / macOS:
+En Linux o macOS:
 
 ```bash
 ./mvnw spring-boot:run
 ```
 
-La aplicación inicia en `http://localhost:8080`. La base de datos H2 se inicializa automáticamente al arrancar con `DataInitializer` y también se incluye el esquema SQL de referencia en `database/init.sql`.
+El servidor levanta en `http://localhost:8080`. Al iniciar, `DataInitializer` carga datos de prueba automáticamente.
 
-## Pruebas automatizadas
+Para correr las pruebas de integración:
 
 ```powershell
 .\mvnw.cmd test
 ```
 
-## Credenciales de prueba precargadas
+## Usuarios de prueba
 
 | Usuario | Contraseña | Rol |
 | :--- | :--- | :--- |
@@ -52,18 +40,18 @@ La aplicación inicia en `http://localhost:8080`. La base de datos H2 se inicial
 | `paciente1` | `Paciente123*` | `PACIENTE` |
 | `paciente2` | `Paciente123*` | `PACIENTE` |
 
-## Endpoints principales
+## Endpoints
 
-| Método | Ruta | Roles permitidos | Descripción |
+| Método | Ruta | Rol | Descripción |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/auth/login` | Público | Autentica credenciales y retorna un JWT |
-| `GET` | `/api/atenciones` | `ADMIN` | Lista todas las atenciones con paginación y ordenamiento |
+| `POST` | `/api/auth/login` | Público | Inicia sesión y devuelve el token JWT |
+| `GET` | `/api/atenciones` | `ADMIN` | Lista las atenciones con paginación |
 | `GET` | `/api/atenciones/mias` | `PACIENTE` | Lista las atenciones del paciente autenticado |
-| `GET` | `/api/atenciones/buscar` | `ADMIN`, `MEDICO` | Consulta `@Query` por médico, rango de fechas y estado |
-| `POST` | `/api/atenciones` | `ADMIN`, `MEDICO` | Registra una nueva atención médica |
-| `PUT` | `/api/atenciones/{id}` | `ADMIN`, `MEDICO` | Actualiza fecha, motivo, médico o estado |
-| `DELETE` | `/api/atenciones/{id}` | `ADMIN` | Elimina una atención por identificador |
+| `GET` | `/api/atenciones/buscar` | `ADMIN`, `MEDICO` | Filtra por médico, fechas o estado (`@Query`) |
+| `POST` | `/api/atenciones` | `ADMIN`, `MEDICO` | Registra una nueva atención |
+| `PUT` | `/api/atenciones/{id}` | `ADMIN`, `MEDICO` | Actualiza una atención existente |
+| `DELETE` | `/api/atenciones/{id}` | `ADMIN` | Elimina una atención |
 
-## Colección de Postman
+## Pruebas en Postman
 
-Importe `postman/Atenciones_Medicas_Lab14.postman_collection.json` en Postman. Los requests de login almacenan automáticamente los tokens JWT en variables de colección (`adminToken`, `medicoToken`, `pacienteToken`).
+La colección lista para importar está en `postman/Atenciones_Medicas_Lab14.postman_collection.json`. Al ejecutar los endpoints de login, los tokens se guardan automáticamente en las variables de la colección.
