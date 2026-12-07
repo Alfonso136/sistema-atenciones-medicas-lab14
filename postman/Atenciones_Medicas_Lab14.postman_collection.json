@@ -1,0 +1,197 @@
+{
+  "info": {
+    "_postman_id": "a14b2c3d-4e5f-4678-9abc-def012345678",
+    "name": "Sistema de Gestión de Atenciones Médicas - Lab 14",
+    "description": "Colección de pruebas para la API REST con Java 25, Spring Boot 4 y JWT (Roles: ADMIN, MEDICO, PACIENTE).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "medicoToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "pacienteToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "atencionId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Autenticación (JWT)",
+      "item": [
+        {
+          "name": "Login ADMIN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('adminToken', data.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"admin\",\n  \"contrasena\": \"Admin123*\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login MEDICO",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('medicoToken', data.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"medico1\",\n  \"contrasena\": \"Medico123*\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login PACIENTE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('pacienteToken', data.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"paciente1\",\n  \"contrasena\": \"Paciente123*\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Gestión de Atenciones",
+      "item": [
+        {
+          "name": "Listar todas las atenciones (ADMIN - Paginado)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/atenciones?page=0&size=5&sortBy=fecha&direction=desc"
+          }
+        },
+        {
+          "name": "Listar mis atenciones (PACIENTE)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{pacienteToken}}" }],
+            "url": "{{baseUrl}}/api/atenciones/mias?page=0&size=5"
+          }
+        },
+        {
+          "name": "Buscar atenciones por médico y fechas (@Query - ADMIN/MEDICO)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{medicoToken}}" }],
+            "url": "{{baseUrl}}/api/atenciones/buscar?empleadoId=2&fechaInicio=2026-12-01T00:00:00&fechaFin=2026-12-31T23:59:59"
+          }
+        },
+        {
+          "name": "Crear atención médica (MEDICO/ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('atencionId', data.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{medicoToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"2026-12-12T09:00:00\",\n  \"motivo\": \"Evaluación cardiovascular y control de presión arterial\",\n  \"pacienteId\": 1,\n  \"empleadoId\": 2,\n  \"estado\": \"PROGRAMADA\"\n}"
+            },
+            "url": "{{baseUrl}}/api/atenciones"
+          }
+        },
+        {
+          "name": "Actualizar atención médica (MEDICO/ADMIN)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{medicoToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"2026-12-12T10:00:00\",\n  \"motivo\": \"Evaluación cardiovascular completada sin complicaciones\",\n  \"empleadoId\": 2,\n  \"estado\": \"ATENDIDA\"\n}"
+            },
+            "url": "{{baseUrl}}/api/atenciones/{{atencionId}}"
+          }
+        },
+        {
+          "name": "Eliminar atención médica (ADMIN)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/atenciones/{{atencionId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
